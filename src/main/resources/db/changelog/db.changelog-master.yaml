@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: coolest-guy-ever
+      changes:
+        - createTable:
+            tableName: task
+            columns:
+              - column: { name: id, type: UUID, defaultValueComputed: "gen_random_uuid()", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: type, type: VARCHAR(50), constraints: { nullable: false } }
+              - column: { name: status, type: VARCHAR(50), constraints: { nullable: false } }
+              - column: { name: file_path, type: VARCHAR(500), constraints: { nullable: false } }
+              - column: { name: metadata, type: TEXT }
+              - column: { name: result, type: TEXT }
+              - column: { name: error_message, type: TEXT }
+              - column: { name: attempts, type: INT, defaultValue: 0 }
+              - column: { name: priority, type: INT, defaultValue: 0 }
+              - column: { name: created_at, type: TIMESTAMP, defaultValueComputed: "CURRENT_TIMESTAMP" }
+              - column: { name: updated_at, type: TIMESTAMP, defaultValueComputed: "CURRENT_TIMESTAMP" }
+              - column: { name: started_at, type: TIMESTAMP }
+              - column: { name: finished_at, type: TIMESTAMP }
+        - createIndex:
+            indexName: idx_task_status_priority
+            tableName: task
+            columns:
+              - column: { name: status }
+              - column: { name: priority }
+              - column: { name: created_at }
+  - changeSet:
+      id: 2
+      author: coolest-guy-ever
+      changes:
+        - createTable:
+            tableName: task_history
+            columns:
+              - column: { name: id, type: UUID, defaultValueComputed: "gen_random_uuid()", constraints: { primaryKey: true } }
+              - column: { name: task_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: old_status, type: VARCHAR(50) }
+              - column: { name: new_status, type: VARCHAR(50), constraints: { nullable: false } }
+              - column: { name: changed_at, type: TIMESTAMP, defaultValueComputed: "CURRENT_TIMESTAMP" }
+        - addForeignKeyConstraint:
+            constraintName: fk_task_history_task
+            baseTableName: task_history
+            baseColumnNames: task_id
+            referencedTableName: task
+            referencedColumnNames: id
